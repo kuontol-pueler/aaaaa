@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speedometer Template</title>
+    <style>
+* {
+    user-select: none;
+    user-drag: none;
+    -webkit-user-drag: none;
+}
+
+html, body {
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    background-color: transparent !important;
+    font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif;
+}
+
+main.speedometer {
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+    width: min(31vw, 560px);
+    aspect-ratio: 1115 / 652;
+    background: none;
+    padding: 0;
+}
+
+main.speedometer svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.t {
+    fill: #fff;
+    font-style: italic;
+    font-weight: 700;
+    font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif;
+}
+
+/* segmen bar fuel / health */
+.seg { fill: rgba(255, 255, 255, .09); }
+
+/* 7-segment speed */
+.d { fill: rgba(255, 255, 255, .07); }
+.d.on { fill: #f6f6fa; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .55)); }
+
+/* ikon bar bawah */
+.ico {
+    color: #6f6f7c;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+}
+.ico.on   { color: #fff; }
+.ico.warn { color: #ff3b3b; }
+.ico.green { color: #3dff7a; filter: drop-shadow(0 0 6px #3dff7a); }
+.ico.low  { color: #1e90ff; filter: drop-shadow(0 0 6px #1e90ff); }
+.ico.high { color: #6fd3ff; filter: drop-shadow(0 0 10px #3bb8ff); }
+</style>
+</head>
+<body>
+<main class="speedometer">
+<svg viewBox="500 112 1115 652" xmlns="http://www.w3.org/2000/svg">
+<defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0f0f6"/><stop offset=".5" stop-color="#6f6f7c"/><stop offset="1" stop-color="#d4d4de"/></linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2cf"/><stop offset=".5" stop-color="#d9c48f"/><stop offset="1" stop-color="#7d6c45"/></linearGradient>
+    <radialGradient id="face" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d1d24"/><stop offset="1" stop-color="#040406"/></radialGradient>
+    <filter id="glow" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="healthGrad" gradientUnits="userSpaceOnUse" x1="914" y1="0" x2="1106" y2="0"><stop offset="0" stop-color="#ff9500"/><stop offset=".6" stop-color="#ffb800"/><stop offset="1" stop-color="#ffe04a"/></linearGradient>
+</defs>
+
+<!-- ===== TACHO (setengah lingkaran, masuk di belakang speedo) ===== -->
+<g>
+    <circle cx="760" cy="470" r="247" fill="none" stroke="#d9c48f" stroke-width="5" opacity=".6"/>
+    <circle cx="760" cy="470" r="240" fill="url(#face)" stroke="url(#metal)" stroke-width="6"/>
+    <g id="rpmScale"></g>
+    <text x="668" y="480" text-anchor="middle" class="t" font-size="24">RPM</text>
+    <g transform="translate(760,470)"><g id="rpmNeedle"><path d="M-5,14 L-2,-196 L2,-196 L5,14Z" fill="#ff2020" filter="url(#glow)"/></g><circle r="14" fill="#111" stroke="#ff2020" stroke-width="3"/></g>
+</g>
+
+<!-- ===== FUEL (setengah lingkaran, menempel di antara buletan tengah dan MPH) ===== -->
+<g transform="translate(1275,294) rotate(62) scale(.85)">
+    <path d="M-130,0 A130,130 0 0 1 130,0 L130,24 L-130,24Z" fill="#0c0c10" stroke="url(#metal)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-108,0 A108,108 0 0 1 108,0" fill="none" stroke="#f3e5c3" stroke-width="12"/>
+    <path d="M-108,0 A108,108 0 0 1 -96.2,-49" fill="none" stroke="#ff3b3b" stroke-width="12"/>
+    <path d="M-60.8,-60.8 L-69.3,-69.3 M0,-86 L0,-98 M60.8,-60.8 L69.3,-69.3" stroke="#f3e5c3" stroke-width="3"/>
+    <g transform="translate(-4,-60) rotate(-62)"><g transform="translate(-13,-12) scale(.5)" fill="#f3e5c3" opacity=".7"><rect width="26" height="44" rx="3"/><rect x="5" y="6" width="16" height="12" fill="#0c0c10"/><rect x="-5" y="44" width="36" height="5"/><path d="M30,12 l9,7 v18 q0,6 6,6 q6,0 6,-6 v-24 l-9,-8" fill="none" stroke="#f3e5c3" stroke-width="4"/></g></g>
+    <text transform="translate(-82,-24) rotate(-62)" text-anchor="middle" class="t" font-size="18" style="fill:#f3e5c3">E</text>
+    <text transform="translate(82,-24) rotate(-62)" text-anchor="middle" class="t" font-size="18" style="fill:#f3e5c3">F</text>
+    <g transform="translate(0,-6)"><g id="fuelNeedle"><path d="M-4,10 L-1.5,-90 L1.5,-90 L4,10Z" fill="#ff2020" filter="url(#glow)"/></g><circle r="10" fill="#f3e5c3" stroke="#0c0c10" stroke-width="3"/></g>
+</g>
+
+<!-- ===== SPEEDO ===== -->
+<g>
+    <circle cx="1010" cy="435" r="300" fill="url(#face)" stroke="url(#cream)" stroke-width="18"/>
+    <circle cx="1010" cy="435" r="284" fill="none" stroke="#c9c9d6" stroke-width="2" opacity=".8"/>
+    <g id="speedScale"></g>
+    <circle cx="1010" cy="435" r="84" fill="#0b0b0f" stroke="#cdb98a" stroke-width="5"/>
+    <!-- vehicle health di lingkaran tengah -->
+        <!-- health kendaraan di dalam lingkaran speedo -->
+    <path d="M913.6,549.9 A150,150 0 0 0 1106.4,549.9" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round"/>
+    <path id="healthArc" d="M913.6,549.9 A150,150 0 0 0 1106.4,549.9" pathLength="100" fill="none" stroke="url(#healthGrad)" stroke-width="6" stroke-dasharray="100 100"/>
+    <text id="healthText" x="1010" y="572" text-anchor="middle" class="t" font-size="24">100%</text>
+    <text id="gear" x="1010" y="644" text-anchor="middle" class="t" font-size="46">N</text>
+    <g transform="translate(1010,435)"><g id="speedNeedle"><path d="M-6,14 L-2,-272 L2,-272 L6,14Z" fill="#ff2020" filter="url(#glow)"/></g><circle r="20" fill="#111" stroke="#ff2020" stroke-width="3"/></g>
+</g>
+
+<!-- ===== SPEED DIGITAL + ODOMETER (digeser masuk) ===== -->
+<g transform="translate(-45,0)">
+    <polygon points="1372,338 1590,334 1648,380 1592,594 1325,594 1318,420" fill="#0b0b0f" stroke="url(#metal)" stroke-width="4"/>
+    <g id="speed"></g>
+    <text id="speedUnit" x="1482" y="582" text-anchor="middle" class="t" font-size="50">MPH</text>
+    <polygon points="1262,606 1632,606 1598,684 1244,684" fill="#0b0b0f" stroke="url(#metal)" stroke-width="4"/>
+    <path d="M1296,628 a14,14 0 0 1 14,14 c0,10 -14,24 -14,24 c0,0 -14,-14 -14,-24 a14,14 0 0 1 14,-14z" fill="#fff"/><circle cx="1296" cy="642" r="5" fill="#0b0b0f"/>
+    <text id="odometer" x="1332" y="660" class="t" font-size="36" fill="#dcdce6">000000.0 MI</text>
+</g>
+
+<!-- ===== BAR IKON ===== -->
+<polygon points="815,702 1205,702 1178,758 842,758" fill="#0b0b0f" stroke="url(#metal)" stroke-width="4"/>
+<g id="seatbelts" class="ico on" transform="translate(870,733) scale(.8)"><circle cx="0" cy="-30" r="8" fill="currentColor" stroke="none"/><path d="M-14,-16 L8,-16 L14,6 L24,6 M-14,-16 L-20,22 M-8,4 L-12,24 L-26,24 M-14,-16 L12,8" stroke-linejoin="round"/></g>
+<g id="engine" class="ico" transform="translate(945,730) scale(.8)"><path d="M-26,-14 H-8 L-2,-22 H22 V-14 H30 V-8 H38 V12 H30 V18 H18 L10,26 H-14 L-20,18 H-28 V8 H-36 V-6 H-26Z" stroke-linejoin="round"/></g>
+<line x1="982" y1="750" x2="998" y2="712" stroke="#555" stroke-width="3"/>
+<g id="leftInd" class="ico" transform="translate(1030,730) scale(.8)"><polygon points="-28,0 -4,-18 -4,-7 20,-7 20,7 -4,7 -4,18" fill="currentColor" stroke="none"/></g>
+<g id="rightInd" class="ico" transform="translate(1080,730) scale(.8)"><polygon points="28,0 4,-18 4,-7 -20,-7 -20,7 4,7 4,18" fill="currentColor" stroke="none"/></g>
+<g id="headlights" class="ico" transform="translate(1150,730) scale(.8)"><path d="M-6,-22 H8 A22,22 0 0 1 8,22 H-6Z" stroke-linejoin="round"/><path d="M-14,-14 H-34 M-14,0 H-34 M-14,14 H-34"/></g>
+</svg>
+</main>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const SPEED_UNITS = [
+    { label: 'KMH',   k: 3.6,      max: 320, step: 40 }, // 0
+    { label: 'MPH',   k: 2.236936, max: 200, step: 20 }, // 1
+    { label: 'Knots', k: 1.943844, max: 180, step: 20 }, // 2
+];
+const SPEED_ANGLE = [-121, 121];
+const RPM_ANGLE = [-170, -10];   // 0 - 9 (x1000)
+const RPM_MAX = 9;
+
+let elements = {};
+let speedMode = 1;
+let indicators = 0;
+let lastSpeed = 0;
+let digits = [];
+const needles = {};
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const pt = (cx, cy, r, deg) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+
+function mk(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+}
+
+/** Membuat skala (garis + angka) untuk gauge. */
+function buildScale(g, o) {
+    g.replaceChildren();
+    const span = o.a1 - o.a0;
+    if (o.redFrom != null) {
+        const [x0, y0] = pt(o.cx, o.cy, o.r - 8, o.a0 + (o.redFrom / o.max) * span);
+        const [x1, y1] = pt(o.cx, o.cy, o.r - 8, o.a1);
+        mk('path', { d: `M${x0},${y0} A${o.r - 8},${o.r - 8} 0 0 1 ${x1},${y1}`, fill: 'none', stroke: '#e11d1d', 'stroke-width': 14, opacity: .85 }, g);
+    }
+    const half = o.step / 2;
+    for (let v = 0, i = 0; v <= o.max + 0.001; v += half, i++) {
+        const a = o.a0 + (v / o.max) * span;
+        const major = i % 2 === 0;
+        const [x0, y0] = pt(o.cx, o.cy, o.r, a);
+        const [x1, y1] = pt(o.cx, o.cy, o.r - (major ? o.major : o.minor), a);
+        mk('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: major ? '#fff' : '#c9c9d6', 'stroke-width': major ? 5 : 3 }, g);
+        if (major && !(o.skipEnds && (v === 0 || v === o.max))) {
+            const [tx, ty] = pt(o.cx, o.cy, o.labelR, a);
+            mk('text', { x: tx, y: ty + o.font * 0.35, 'text-anchor': 'middle', class: 't', 'font-size': o.font, fill: (o.redFrom != null && v >= o.redFrom + 0.5) ? '#ff4a3d' : '#fff' }, g, String(v));
+        }
+    }
+}
+
+function buildSpeedScale() {
+    const u = SPEED_UNITS[speedMode] || SPEED_UNITS[0];
+    buildScale(elements.speedScale, { cx: 1010, cy: 435, r: 270, major: 30, minor: 16, labelR: 205, font: 40, a0: SPEED_ANGLE[0], a1: SPEED_ANGLE[1], min: 0, max: u.max, step: u.step });
+    elements.speedUnit.textContent = u.label.toUpperCase() === 'KNOTS' ? 'KNOTS' : u.label;
+}
+
+/** 3 digit 7-segment untuk speed. */
+function buildDigits() {
+    const w = 70, h = 148, t = 14;
+    const hx = y => [[t, y + t / 2], [t * 1.6, y], [w - t * 1.6, y], [w - t, y + t / 2], [w - t * 1.6, y + t], [t * 1.6, y + t]];
+    const vx = (x, a, b) => [[x + t / 2, a], [x + t, a + t * .6], [x + t, b - t * .6], [x + t / 2, b], [x, b - t * .6], [x, a + t * .6]];
+    const shapes = { a: hx(0), g: hx(h / 2 - t / 2), d: hx(h - t), b: vx(w - t, t * .6 + 1, h / 2 - 1), c: vx(w - t, h / 2 + 1, h - t * .6 - 1), f: vx(0, t * .6 + 1, h / 2 - 1), e: vx(0, h / 2 + 1, h - t * .6 - 1) };
+    [1366, 1448, 1530].forEach(x => {
+        const g = mk('g', { transform: `translate(${x},385) skewX(-6)` }, elements.speed);
+        const d = {};
+        for (const k in shapes) d[k] = mk('polygon', { points: shapes[k].join(' '), class: 'd' }, g);
+        digits.push(d);
+    });
+}
+
+const DIGIT_MAP = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+
+function showDigits(n) {
+    const s = String(clamp(Math.round(n), 0, 999)).padStart(3, ' ');
+    digits.forEach((d, i) => {
+        const on = s[i] === ' ' ? '' : DIGIT_MAP[+s[i]];
+        for (const k in d) d[k].classList.toggle('on', on.includes(k));
+    });
+}
+
+/** Memutar jarum dengan animasi halus. */
+function aim(name, deg) { needles[name].target = deg; }
+function animate() {
+    for (const k in needles) {
+        const n = needles[k];
+        n.cur += (n.target - n.cur) * 0.25;
+        if (Math.abs(n.target - n.cur) < 0.02) n.cur = n.target;
+        n.el.setAttribute('transform', `rotate(${n.cur.toFixed(2)})`);
+    }
+    requestAnimationFrame(animate);
+}
+
+const setIco = (el, cls) => { el.classList.remove('on', 'warn', 'green', 'low', 'high'); if (cls) el.classList.add(cls); };
+
+/**
+ * Menampilkan status engine (ikon mesin menyala putih jika hidup).
+ * @param {boolean} state
+ */
+function setEngine(state) {
+    setIco(elements.engine, state ? 'on' : '');
+}
+
+/**
+ * Menampilkan kecepatan sesuai speed mode.
+ * @param {number} speed - Kecepatan dalam meter per detik (m/s).
+ */
+function setSpeed(speed) {
+    lastSpeed = Math.max(0, Number(speed) || 0);
+    const u = SPEED_UNITS[speedMode] || SPEED_UNITS[0];
+    const v = lastSpeed * u.k;
+    showDigits(v);
+    aim('speed', SPEED_ANGLE[0] + clamp(v / u.max, 0, 1.02) * (SPEED_ANGLE[1] - SPEED_ANGLE[0]));
+}
+
+/**
+ * Menggerakkan jarum RPM.
+ * @param {number} rpm - Nilai 0 sampai 1.
+ */
+function setRPM(rpm) {
+    aim('rpm', RPM_ANGLE[0] + clamp(rpm, 0, 1.02) * (RPM_ANGLE[1] - RPM_ANGLE[0]));
+}
+
+/**
+ * Menampilkan level bensin.
+ * @param {number} fuel - Nilai 0 sampai 1.
+ */
+function setFuel(fuel) {
+    fuel = clamp(Number(fuel) || 0, 0, 1);
+    aim('fuel', -90 + fuel * 180);   // E (kiri) sampai F (kanan)
+}
+
+/**
+ * Menampilkan health kendaraan.
+ * @param {number} health - Nilai 0 sampai 1.
+ */
+function setHealth(health) {
+    health = clamp(Number(health) || 0, 0, 1);   // maksimal 100%
+    elements.healthText.textContent = `${Math.round(health * 100)}%`;
+    elements.healthArc.setAttribute('stroke-dasharray', `${(health * 100).toFixed(1)} 100`);
+    elements.healthArc.setAttribute('stroke', health < 0.25 ? '#ff3b3b' : 'url(#healthGrad)');
+}
+
+/**
+ * Menampilkan gear. 0 / 'N' = Netral, 'R' = Mundur.
+ * @param {number|string} gear
+ */
+function setGear(gear) {
+    elements.gear.textContent = (gear === 0 || gear === '0') ? 'N' : String(gear);
+}
+
+/**
+ * @param {number} state - 0: Off, 1: On, 2: High Beam.
+ */
+function setHeadlights(state) {
+    setIco(elements.headlights, state === 1 ? 'low' : state === 2 ? 'high' : '');
+}
+
+/** @param {boolean} state */
+function setLeftIndicator(state) {
+    indicators = (indicators & 0b10) | (state ? 0b01 : 0);
+    setIco(elements.leftInd, state ? 'green' : '');
+}
+
+/** @param {boolean} state */
+function setRightIndicator(state) {
+    indicators = (indicators & 0b01) | (state ? 0b10 : 0);
+    setIco(elements.rightInd, state ? 'green' : '');
+}
+
+/**
+ * @param {boolean} state - true: sabuk terpasang (putih), false: merah.
+ */
+function setSeatbelts(state) {
+    setIco(elements.seatbelts, state ? 'on' : 'warn');
+}
+
+/**
+ * @param {number} mode - 0: KMH, 1: MPH, 2: Knots.
+ */
+function setSpeedMode(mode) {
+    speedMode = SPEED_UNITS[mode] ? mode : 0;
+    buildSpeedScale();
+    setSpeed(lastSpeed);
+}
+
+/**
+ * @param {number} distance - Jarak dalam mil.
+ */
+function setOdometer(distance) {
+    elements.odometer.textContent = `${Number(distance).toFixed(1).padStart(8, '0')} MI`;
+}
+
+function init() {
+    ['speedScale', 'rpmScale', 'speed', 'speedUnit', 'healthArc', 'healthText', 'gear', 'odometer',
+     'engine', 'seatbelts', 'headlights', 'leftInd', 'rightInd'].forEach(id => elements[id] = document.getElementById(id));
+
+    needles.speed = { el: document.getElementById('speedNeedle'), cur: SPEED_ANGLE[0], target: SPEED_ANGLE[0] };
+    needles.fuel = { el: document.getElementById('fuelNeedle'), cur: -90, target: -90 };
+    needles.rpm = { el: document.getElementById('rpmNeedle'), cur: RPM_ANGLE[0], target: RPM_ANGLE[0] };
+
+    buildScale(elements.rpmScale, { cx: 760, cy: 470, r: 214, major: 24, minor: 13, labelR: 160, font: 30, a0: RPM_ANGLE[0], a1: RPM_ANGLE[1], min: 0, max: RPM_MAX, step: 1, redFrom: 6.5, skipEnds: true });
+    buildDigits();
+
+    setSpeedMode(speedMode);
+    setEngine(false); setRPM(0); setFuel(1); setHealth(1); setGear(0);
+    setHeadlights(0); setLeftIndicator(false); setRightIndicator(false); setSeatbelts(true); setOdometer(0);
+    animate();
+
+    // Tes di browser: buka index.html?demo
+    if (/demo/.test(location.search)) {
+        setEngine(true); setHeadlights(1); setOdometer(504.2); setFuel(.98);
+        let t = 0;
+        setInterval(() => {
+            t += 0.05;
+            const s = (Math.sin(t) + 1) / 2;
+            setSpeed(s * 70); setRPM(0.25 + s * 0.7); setGear(1 + Math.floor(s * 5));
+            setHealth(0.4 + s * 0.6); setLeftIndicator(Math.sin(t * 6) > 0);
+        }, 50);
+    }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
